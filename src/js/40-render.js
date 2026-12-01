@@ -290,6 +290,8 @@ function renderPeople(rdt) {
       drawFigure(s, s.asleep && s.seat ? s.seat : null, null, rdt);
       m.visible = LO.nFig + HI.nFig > n0;
       if (!m.visible) continue;
+      // seen from far, tools and badges are a pixel or two: they are left out; helmets and hats stay
+      const ud = m.userData; if (ud.far !== figFar) { ud.far = figFar; for (const c of m.children) if (c !== ud.head) c.visible = !figFar; }
       const balls = m.userData.balls;
       if (balls) for (let i = 0; i < 3; i++) {
         if (s.job === 'juggle') { const q = time * 1.5 + i / 3, u = q % 1, dir = Math.floor(q) % 2 ? 1 : -1; balls[i].position.set(dir * lerp(-0.07, 0.07, u), 0.385 + 0.36 * 4 * u * (1 - u), 0.135); }

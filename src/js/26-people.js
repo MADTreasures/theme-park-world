@@ -39,7 +39,8 @@ function mStaff(type) {
     const m = b.mesh(); m.rotation.order = 'YXZ'; return m;
   }
   const g = new T.Group(), u = g.userData;
-  const piece = (fn) => { const b = new Builder(); fn(b); const m = b.mesh(); m.matrixAutoUpdate = false; g.add(m); return m; };
+  // what a figure carries casts no shadow of its own, as the figure itself does not
+  const piece = (fn) => { const b = new Builder(); fn(b); const m = b.mesh(false); m.matrixAutoUpdate = false; g.add(m); return m; };
   const hy = (v) => HC + v * HR;   // a height in head units, seen from the neck joint
   if (type === 'jan') {
     // a broom in the right hand; modelled in the forearm's frame so that it stands upright while the arm hangs

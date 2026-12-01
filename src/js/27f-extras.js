@@ -36,7 +36,7 @@ function mBreak2() {
 }
 // The photo booth: a box with a lens and a flash on a post at a corner of the ride. During a ride it flashes now and
 // then; riders can buy their photo when they get off.
-const PHOTO = { cost: 600, upkeep: 8 };
+const PHOTO = { cost: 600, upkeep: 12 };
 const photoOk = (d) => d.cat === 'ride' && !d.calm && d.grp !== 'show' && d.exc >= 40;
 const photoPrice = (b) => Math.max(3, Math.round(2 + excOf(b) / 30));
 function photoFx(b) {
@@ -67,7 +67,7 @@ function photoTick(b, dt) {
 // after the ride: those who enjoyed it and have the money buy their photo
 function photoSell(b, g, gain) {
   const p = photoPrice(b); if (g.cash < p) return;
-  if (Math.random() > clamp(0.12 + gain * 0.018 + (g.happy - 50) * 0.003, 0.05, 0.5)) return;
+  if (Math.random() > clamp(0.04 + gain * 0.006 + (g.happy - 50) * 0.0015, 0.02, 0.25)) return;   // about one rider in seven
   g.cash -= p; earn(p, 'photo'); b.photo.n++; b.photo.inc += p; g.happy = Math.min(100, g.happy + 2);
   if (Math.random() < 0.35) think(g, 'cam');
 }
