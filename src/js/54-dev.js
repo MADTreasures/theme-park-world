@@ -1,5 +1,5 @@
 /* ================= developer mode ================= */
-// Open dev.html, or add #dev to the address. It keeps its own save game, starts with everything unlocked and endless money,
+// Open Rummelinsel-dev.html, or add #dev to the address. It keeps its own save game, starts with everything unlocked and endless money,
 // and adds a panel of switches for trying things out.
 const dev = { rich: true, fast: false };
 function devAct(k) {

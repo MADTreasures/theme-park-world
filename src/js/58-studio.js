@@ -1,7 +1,7 @@
 /* ================= figure studio ================= */
 // A stage with every kind of person in the game, in every pose and gesture, for checking figure models (see the figure
 // package, ANLEITUNG-FIGUREN.md). It opens instead of the title screen in a page built with "node build.js --studio"
-// and in dev.html#figuren. Nothing is simulated and nothing is saved: the people stay where they are put and only their
+// and in Rummelinsel-dev.html#figuren. Nothing is simulated and nothing is saved: the people stay where they are put and only their
 // bodies move. The view turns, zooms and moves as usual; the buttons jump from row to row and switch day and night.
 const STU = { rows: [], row: -1, night: false, spin: [], items: [] };
 // one look for everybody, so that only what a row is about differs
