@@ -123,7 +123,7 @@ function decide(g) {
   if (!tg && WX.sunny && !g.sun && g.cash > 8 && Math.random() < 0.035) tg = nearestShop(g, here, 'parasol');   // in the sun, now and then someone wants shade
   if (!tg && night > 0.45 && !g.torch && g.cash > 6 && Math.random() < (g.kid ? 0.16 : 0.08)) tg = nearestShop(g, here, 'torch');   // in the dark: a glowing torch
   if (!tg && Math.random() < 0.82) tg = pickRide(g, here);
-  if (!tg && Math.random() < (g.cash > 60 ? 0.45 : 0.35)) { const w = ['treat', 'game']; if (!g.balloon) w.push('balloon'); if (!g.hat && !g.costume) w.push('hat'); if (!g.costume) w.push('costume'); if (WX.sunny && !g.sun) w.push('parasol', 'parasol'); tg = nearestShop(g, here, pick(w)); }
+  if (!tg && Math.random() < (g.cash > 60 ? 0.45 : 0.35)) { const w = ['treat', 'game']; if (!g.balloon) w.push('balloon'); if (!g.hat && !g.costume) w.push('hat'); if (!g.costume) w.push('costume'); if ((g.gifts || 0) < 2) w.push('gift'); if (!g.shades && WX.sunny) w.push('shades'); if (WX.sunny && !g.sun) w.push('parasol', 'parasol'); tg = nearestShop(g, here, pick(w)); }
   if (tg) { g.target = tg; g.state = 'walk'; } else { g.target = null; g.state = 'wander'; g.steps = rint(3, 9); }
   advance(g);
 }

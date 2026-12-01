@@ -52,6 +52,17 @@ def('costume', { cat: 'shop', grp: 'fun', sells: 'costume', name: 'Kostümgesch�
 def('lukas', { cat: 'shop', grp: 'fun', sells: 'game', prize: 0.28, name: 'Hau den Lukas', cost: 320, price: 3, fair: 3.2, goods: 0.6, upkeep: 16, svc: 1.8, need: 2, model: mLukas, info: 'Wer die Glocke trifft, gewinnt ein Plüschtier. Du kannst hier selbst zuschlagen.' });
 def('umbrella', { cat: 'shop', grp: 'fun', sells: 'umbrella', name: 'Regenschirmstand', cost: 260, price: 4, fair: 4.3, goods: 1.5, upkeep: 16, svc: 1.2, need: 2, model: () => mShop('umbrella'), info: 'Bei Regen kaufen Gäste hier einen Schirm. Wer einen hat, bleibt trocken und gut gelaunt und geht nicht früher heim. Mit einem Stand im Park kommen auch bei Regen mehr Gäste.' });
 def('parasol', { cat: 'shop', grp: 'fun', sells: 'parasol', name: 'Sonnenschirmstand', cost: 260, price: 4, fair: 4.3, goods: 1.4, upkeep: 16, svc: 1.2, need: 2, model: () => mShop('parasol'), info: 'Bei Sonnenschein kaufen Gäste einen Sonnenschirm. Im Schatten sind sie besser gelaunt und bekommen langsamer Durst.' });
+def('shoot', { cat: 'shop', grp: 'fun', sells: 'game', prize: 0.3, name: 'Schiessbude', w: 2, h: 1, cost: 450, price: 3.5, fair: 3.8, goods: 0.8, upkeep: 20, svc: 1.6, need: 3, model: mShoot, info: 'Blechfiguren ziehen vorbei. Wer fünf trifft, gewinnt ein Plüschtier.' });
+def('souvenir', { cat: 'shop', grp: 'fun', sells: 'gift', name: 'Souvenirshop', w: 2, h: 1, cost: 600, price: 7, fair: 7.5, goods: 2.6, upkeep: 26, svc: 1.6, need: 4, model: () => mStore2('souvenir'), info: 'Schneekugeln mit der Insel, Postkarten und Fähnchen zum Mitnehmen.' });
+def('raclette', { cat: 'shop', grp: 'eat', sells: 'food', name: 'Raclettebude', cost: 300, price: 6, fair: 6.3, goods: 2, upkeep: 22, svc: 1.6, need: 5, model: () => mShop('raclette'), info: 'Geschmolzener Käse direkt vom Laib auf die Kartoffel. Macht richtig satt.' });
+def('beachbar', { cat: 'shop', grp: 'eat', sells: 'drink', name: 'Strandbar', w: 2, h: 2, cost: 900, price: 4.5, fair: 4.8, goods: 1.2, upkeep: 36, svc: 1.0, need: 4, beauty: 1.5, rad: 2, model: mBeachBar, info: 'Strohdach, Barhocker und bunte Drinks. Löscht Durst und macht die Umgebung schöner.' });
+def('shades', { cat: 'shop', grp: 'fun', sells: 'shades', name: 'Sonnenbrillenbude', cost: 260, price: 5, fair: 5.4, goods: 1.6, upkeep: 16, svc: 1.2, need: 3, model: () => mShop('shades'), info: 'Bei Sonne setzen sich die Gäste die neue Brille gleich auf.' });
+def('surf', { cat: 'shop', grp: 'fun', sells: 'gift', name: 'Surfgeschäft', w: 2, h: 1, cost: 700, price: 9, fair: 9.5, goods: 3.4, upkeep: 28, svc: 1.8, need: 6, model: () => mStore2('surf'), info: 'Surfbretter, Shirts und Wachs. Teuer, aber wer Geld übrig hat, kann nicht widerstehen.' });
+def('swim', { cat: 'shop', grp: 'fun', sells: 'gift', name: 'Badegeschäft', w: 2, h: 1, cost: 650, price: 6.5, fair: 7, goods: 2.2, upkeep: 26, svc: 1.6, need: 5, model: () => mStore2('swim'), info: 'Badesachen, Tücher und Schwimmringe für den Tag am Meer.' });
+def('lounger', { cat: 'deco', beach: true, name: 'Sonnenliege', cost: 45, beauty: 0.8, rad: 2, model: mLounger, info: 'Für den Strand vor deinem Land. Bei Sonne legen sich Badegäste darauf.' });
+def('bumb', { cat: 'deco', beach: true, name: 'Sonnenschirm am Strand', cost: 35, beauty: 0.7, rad: 2, model: mBeachUmb, info: 'Ein grosser Schirm mit Badetuch, für den Strand vor deinem Land.' });
+def('bchair', { cat: 'deco', beach: true, name: 'Strandkorb', cost: 70, beauty: 1, rad: 2, model: mBeachChair, info: 'Der Klassiker am Meer, für den Strand vor deinem Land. Bei Sonne sitzt jemand darin.' });
+def('lighthouse', { cat: 'ride', grp: 'fam', name: 'Leuchtturm mit Rutsche', w: 3, h: 3, cost: 2600, cap: 8, dur: 22, exc: 50, nau: 6, price: 4, upkeep: 90, need: 6, beauty: 2, rad: 3, model: mLighthouse, info: 'Die Treppe hinauf, oben ein Blick über die ganze Insel, und dann in zwei Runden die Rutsche hinunter. Nachts dreht sich das Leuchtfeuer.' });
 def('torch', { cat: 'shop', grp: 'fun', sells: 'torch', name: 'Geister-Taschenlampen', cost: 320, price: 4, fair: 4.5, goods: 1.4, upkeep: 18, svc: 1.2, need: 2, model: () => mShop('torch'), info: 'Nachts kaufen Gäste hier leuchtende Geister-Taschenlampen und leuchten sich damit durch den dunklen Park. Tagsüber hat kaum jemand Bedarf.' });
 const TORCH_COLS = [0xb7ff7a, 0xc9a6ff, 0x8fe9ff, 0xfff07a, 0xff9ad5];
 const UMB_COLS = [0xff4f64, 0x3d8bfd, 0xffd23f, 0x3ddbb4, 0x8c5cff, 0x2b2b33, 0xff8fc7], SUN_COLS = [0xfff6dc, 0xff8fc7, 0xffd23f, 0x9fe0ff, 0xffb347, 0x9be7c4];
@@ -64,9 +75,11 @@ Object.assign(DEFS.throw, { name: 'Büchsenwerfen', prize: 0.3, goods: 0.6, info
   // in the tray: what unlocks first comes first
   for (const t of ['ride', 'shop']) ORDER[t].sort((a, b) => DEFS[a].need - DEFS[b].need || DEFS[a].cost - DEFS[b].cost);
 }
+for (const k in DEFS) if (DEFS[k].cat === 'deco') DEFS[k].grp = DEFS[k].beach ? 'beach' : DEFS[k].plant ? 'plant' : 'park';
 const GROUPS = {
   ride: [['', 'Alle'], ['kid', 'Kinder'], ['fam', 'Spezial'], ['crazy', 'Crazy'], ['adr', 'Adrenalin'], ['water', 'Wasser'], ['show', 'Shows']],
   shop: [['', 'Alle'], ['eat', 'Imbiss'], ['sweet', 'Süsses'], ['rest', 'Restaurants'], ['fun', 'Läden & Spiele']],
+  deco: [['', 'Alle'], ['plant', 'Pflanzen'], ['park', 'Park'], ['beach', 'Strand']],
 };
 // hats that the hat shop sells, with the colours they come in; soft toys to win; costumes
 const HAT_SHOP = [[12, [0x9b6a4a, 0x5a4636, 0xe8cf8a]], [13, [0xff4f64, 0x3d8bfd, 0xffd23f, 0x3ddbb4, 0xff8fc7]], [14, [0xffd23f]], [15, [0x6f48d6, 0x3d5fd0, 0x1c1c22]], [16, [0x1c1c22, 0x3a2f5a]], [5, [0xe8cf8a, 0xfff6dc, 0xff8fc7]], [3, [0xff4f64, 0x3d8bfd, 0x3ddbb4]]];

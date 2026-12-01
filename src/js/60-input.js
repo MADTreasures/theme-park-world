@@ -10,7 +10,7 @@ function tileAt(cx, cy) {
 const shown = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
 function objPick(cx, cy) {
   setRay(cx, cy);
-  const list = []; for (const o of builds) list.push(o.group); for (const o of decos) if (!o.nat) list.push(o.group); for (const m of plotMesh) if (m) list.push(m);
+  const list = []; for (const o of builds) list.push(o.group); for (const o of decos) if (!o.nat) list.push(o.group); for (const o of beachObjs) list.push(o.group); for (const m of plotMesh) if (m) list.push(m);
   const hits = ray.intersectObjects(list, true);
   for (const h of hits) {
     if (h.object.material === MAT_LAMP || !shown(h.object)) continue;
@@ -66,7 +66,7 @@ function hover(cx, cy) {
   if (!tool) return;
   const t = tileAt(cx, cy);
   if (tool.type === 'track') { tool.mouse = true; const key = t ? t[0] + ',' + t[1] : ''; if (key !== tool.hk) { tool.hk = key; trackHover = t; drawTrackPrev(); } return; }
-  if (tool.type === 'build') { if (t && !pending) showGhost(t[0], t[1]); return; }
+  if (tool.type === 'build') { if (DEFS[tool.k].beach) { beachHover(cx, cy); return; } if (t && !pending) showGhost(t[0], t[1]); return; }
   if (tool.type === 'land') { landHover(t); return; }
   if (!t) { hl.visible = false; return; }
   const i = idx(t[0], t[1]);
@@ -80,7 +80,8 @@ function click(cx, cy, ptype) {
     if (tool.type === 'track') trackClick(t, ptype, groundPt(cx, cy));
     else if (tool.type === 'land') landClick(t);
     else if (tool.type === 'path') { if (t) buildPath(t[0], t[1]); }
-    else if (tool.type === 'doze') { const ob = objAt(cx, cy); if (ob) dozeTile(ob.x, ob.y, false); else if (t) dozeTile(t[0], t[1], false); }
+    else if (tool.type === 'doze') { const ob = objAt(cx, cy); if (ob && ob.beach) demolish(ob); else if (ob) dozeTile(ob.x, ob.y, false); else if (t) dozeTile(t[0], t[1], false); }
+    else if (DEFS[tool.k] && DEFS[tool.k].beach) beachClick(cx, cy);
     else if (t) {
       const d = DEFS[tool.k];
       if (ptype !== 'mouse' && d.cost >= 100) { pending = { x: t[0], y: t[1] }; showGhost(t[0], t[1]); renderToolbar(); }

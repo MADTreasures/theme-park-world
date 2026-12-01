@@ -2,7 +2,7 @@
 function mShop(kind) {
   const g = new T.Group(), b = new Builder();
   const C = { fries: [K.red, K.yel], burger: [K.ora, K.paper], drink: [K.blue, K.paper], ice: [K.pink, K.paper], balloon: [K.vio, K.yel], throw: [K.teal, K.yel],
-    umbrella: [K.blue, K.yel], parasol: [K.ora, K.paper], wurst: [K.redD, K.paper], brezel: [K.woodD, K.paper], doener: [K.teal, K.yel], candy: [K.pink, K.mint], marroni: [0x6b3a2a, K.ora], cotton: [0x7cc4e6, K.pink], torch: [0x3b2a6b, 0x7cf2b0] }[kind];
+    umbrella: [K.blue, K.yel], parasol: [K.ora, K.paper], wurst: [K.redD, K.paper], brezel: [K.woodD, K.paper], doener: [K.teal, K.yel], candy: [K.pink, K.mint], marroni: [0x6b3a2a, K.ora], cotton: [0x7cc4e6, K.pink], torch: [0x3b2a6b, 0x7cf2b0], raclette: [0xb9243a, 0xfff1c4], shades: [0x232861, K.yel] }[kind];
   b.box(0.9, 0.05, 0.9, K.stoneD, 0, 0.025, 0);
   b.box(0.76, 0.36, 0.5, C[0], 0, 0.23, -0.1);
   b.box(0.8, 0.04, 0.3, K.paper, 0, 0.43, 0.2);
@@ -67,6 +67,18 @@ function mShop(kind) {
     b.cyl(0.25, 0.2, 0.13, 0x2b2b33, 0, 1.17, z, { seg: 12 }); b.cyl(0.26, 0.26, 0.02, K.stoneD, 0, 1.24, z, { seg: 12 });
     for (let i = 0; i < 8; i++) { const a = i * 0.8, r = i < 6 ? 0.14 : 0.04; b.sph(0.055, 0x6b3a1e, Math.cos(a) * r, 1.28 + (i < 6 ? 0 : 0.06), z + Math.sin(a) * r, { seg: 7, seg2: 5, sy: 0.85 }); b.sph(0.025, 0xc79a5e, Math.cos(a) * r, 1.315 + (i < 6 ? 0 : 0.06), z + Math.sin(a) * r, { seg: 5, seg2: 3, sy: 0.5 }); }
     b.cone(0.09, 0.22, K.paper, 0.3, 1.2, z + 0.12, { rx: Math.PI, seg: 8 }); for (const dx of [-0.03, 0.03, 0]) b.sph(0.04, 0x6b3a1e, 0.3 + dx, 1.33 + (dx ? 0 : 0.04), z + 0.12, { seg: 6, seg2: 4 });
+  } else if (kind === 'raclette') {
+    // half a wheel of cheese under the grill, melting onto a potato
+    b.cyl(0.22, 0.22, 0.14, 0xffd56b, 0, 1.2, z, { rz: Math.PI / 2, seg: 14, sy: 1 }); b.cyl(0.225, 0.225, 0.02, 0xe0a040, 0.07, 1.2, z, { rz: Math.PI / 2, seg: 14 });
+    b.box(0.5, 0.05, 0.3, 0x2b2b33, 0, 1.4, z); b.box(0.46, 0.03, 0.26, 0xff7a3d, 0, 1.38, z, { glow: true });
+    b.sph(0.07, 0xd9a25c, 0.18, 1.12, z + 0.12, { seg: 8, seg2: 6 }); b.sph(0.05, 0xffe08a, 0.16, 1.16, z + 0.13, { sy: 0.5, seg: 8, seg2: 5 });
+    for (const x of [-0.24, 0.24]) b.cyl(0.015, 0.015, 0.3, K.stoneD, x, 1.25, z, { seg: 5 });
+  } else if (kind === 'shades') {
+    // a giant pair of sunglasses on top, a stand of glasses on the counter
+    for (const x of [-0.15, 0.15]) { b.sph(1, 0x16161a, x, 1.3, z, { sx: 0.13, sy: 0.1, sz: 0.03, seg: 12, seg2: 8 }); b.tor(0.115, 0.018, K.yel, x, 1.3, z, { sx: 1.15, sy: 0.85, seg: 14, rs: 5 }); }
+    b.box(0.08, 0.025, 0.025, K.yel, 0, 1.33, z); for (const x of [-0.29, 0.29]) b.box(0.025, 0.025, 0.24, K.yel, x, 1.32, z - 0.12);
+    b.box(0.22, 0.3, 0.08, K.paper, 0.25, 0.6, 0.2);
+    for (let i = 0; i < 6; i++) { const y = 0.5 + (i % 3) * 0.09, x = 0.19 + (i >> 1 & 1) * 0.12; b.box(0.09, 0.03, 0.01, [K.red, 0x16161a, K.blue, K.pink, 0x16161a, K.mint][i], x, y, 0.245); }
   } else if (kind === 'cotton') {
     b.cone(0.035, 0.32, K.paper, -0.06, 1.22, z, { rx: Math.PI, seg: 6 });
     for (const [x, y, r] of [[-0.06, 1.5, 0.16], [-0.17, 1.44, 0.1], [0.05, 1.44, 0.1], [-0.06, 1.63, 0.1], [-0.12, 1.58, 0.09], [0.0, 1.58, 0.09]]) b.sph(r, 0xffb3d9, x, y, z, { seg: 8, seg2: 6 });

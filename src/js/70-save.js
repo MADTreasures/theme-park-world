@@ -6,6 +6,7 @@ function serialize() {
   for (let i = 0; i < N * N; i++) { if (tType[i] === 1) paths.push(i); if (litter[i]) lit.push(i, litter[i]); }
   return { v: 1, build: BUILD, n: N, S: Object.assign({}, S), fin, paths, lit, guests: guests.length,
     objs: builds.concat(decos).map((o) => (o.def.cat === 'deco' ? [o.k, o.x, o.y, o.rot, o.nat ? 1 : 0, o.cut ? (o.then === 'path' ? 2 : 1) : 0] : [o.k, o.x, o.y, o.rot, o.price, o.count, Math.round(o.income), o.open ? 1 : 0, o.broken ? 1 : 0, o.wear, o.nodes || 0, o.site ? [Math.round(o.site.done * 10) / 10, o.site.total, o.site.want] : 0, o.photo ? [o.photo.n, Math.round(o.photo.inc)] : 0])),
+    beach: beachSave(),
     staffList: staff.filter((s) => s.state !== 'quit').map((s) => [s.type, s.name, Math.round(s.mood), Math.round(s.energy), Math.round((s.xp || 0) * 10) / 10]) };
 }
 function save() {
@@ -24,6 +25,7 @@ function clearWorld() {
   tType.fill(0); tObj.fill(null); litter.fill(0); beauty.fill(0); binNear.fill(0);
   litterTotal = 0; pathCount = 0; pathVersion++; pathDirty = litterDirty = colorsDirty = uiDirty = true; spawnAcc = 0; secAcc = 0; hintT = 0;
   for (const k in complaints) complaints[k] = 0;
+  clearBeach();
 }
 function scatterStaff() {
   // on paths that lead to the gate: a piece of path that is cut off would be a trap
@@ -45,6 +47,7 @@ function load(data) {
   for (const p of START_PLOTS) plotOwned[p] = 1; landApply();
   for (const i of data.paths) { const t = at(i); if (tType[t] === 0) { tType[t] = 1; pathCount++; } }
   if (tType[ENT] !== 1) { tType[ENT] = 1; pathCount++; }
+  beachLoad(data.beach);
   for (const o of data.objs) {
     const d = DEFS[o[0]], x = o[1] + dx, y = o[2] + dy; if (!d || !canPlace(d, x, y, o[3], true) || (d.k === 'custom' && !Array.isArray(o[10]))) continue;
     const nodes = old && Array.isArray(o[10]) ? o[10].map((q) => [q[0] + dx, q[1] + dy, q[2]]) : o[10];

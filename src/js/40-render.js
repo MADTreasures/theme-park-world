@@ -279,6 +279,7 @@ function renderPeople(rdt) {
     if (g.state !== 'ride') drawFigure(g, null, null, rdt); else if (g.seat) drawFigure(g, g.seat, g.target, rdt);
   }
   for (const f of thieves) drawFigure(f, null, null, rdt);
+  for (const o of beachObjs) if (o.on && o.bather && o.seat) drawFigure(o.bather, o.seat, null, rdt);   // sunbathers on the beach
   for (const s of staff) {
     const m = s.mesh;
     if (s.state === 'rest') continue;

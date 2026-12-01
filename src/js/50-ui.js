@@ -36,7 +36,7 @@ const IC = {
   plus: svg(stroke('M12 5v14M5 12h14', 2.8)), minus: svg(stroke('M5 12h14', 2.8)), x: svg(stroke('M6 6l12 12M18 6L6 18', 2.8)), check: svg(stroke('M5 12.5l4.5 4.5L19 7.5', 3)),
 };
 document.querySelectorAll('[data-ic]').forEach((e) => { e.innerHTML = IC[e.dataset.ic]; });
-const ui = { title: true, grp: { ride: '', shop: '' }, tab: null, modal: false, ask: null, lastSpeed: 1, nightIcon: false, onClose: null, mini: false, panelMin: false };
+const ui = { title: true, grp: { ride: '', shop: '', deco: '' }, tab: null, modal: false, ask: null, lastSpeed: 1, nightIcon: false, onClose: null, mini: false, panelMin: false };
 // which boxes are folded away is remembered on this device
 const UI_KEY = 'rummelinsel.ui.v1';
 function uiPref(k, v) {
@@ -188,7 +188,7 @@ function renderToolbar() {
   else {
     const d = DEFS[tool.k];
     h = '<div class="t"><b>' + d.name + '</b><span>' + eur(d.cost) + ' · ' + d.w + '×' + d.h + ' Felder' + (d.cat === 'ride' ? ' · ' + d.cap + ' Plätze' : '') + '</span></div>';
-    if (d.cat !== 'deco' || d.k === 'bench') h += '<button class="btn line" data-act="rot" aria-label="Drehen" title="Drehen (R)">' + IC.turn + '</button>';
+    if (d.cat !== 'deco' || d.k === 'bench' || d.beach) h += '<button class="btn line" data-act="rot" aria-label="Drehen" title="Drehen (R)">' + IC.turn + '</button>';
     if (pending) h += '<button class="btn mint" data-act="place">' + IC.check + 'Bauen</button>';
   }
   tb.innerHTML = h + '<button class="btn red" data-act="cancel" aria-label="Werkzeug weglegen" title="Abbrechen (Esc)">' + IC.x + '</button>';
@@ -250,7 +250,8 @@ function demolish(ob) {
   if (r < 0 && S.money < -r) { sfx('error'); toast('Dafür reicht das Geld nicht.', 'bad'); return; }
   if (r >= 0) earn(r, 'bonus'); else spend(-r, 'build');
   if (sel && sel.obj === ob) select(null);
-  removeObj(ob); sfx('doze'); uiDirty = true; hl.visible = false;
+  if (ob.beach) removeBeach(ob); else removeObj(ob);
+  sfx('doze'); uiDirty = true; hl.visible = false;
 }
 function askDemolish(ob) {
   ui.ask = ob;
@@ -404,6 +405,7 @@ function renderPanel() {
   if (sel.obj) {
     const b = sel.obj, d = b.def;
     selHl.visible = true; selHl.position.set(b.x + b.w / 2 - HALF, 0.045, b.y + b.h / 2 - HALF); selHl.scale.set(b.w + 0.3, 1, b.h + 0.3);
+    if (b.beach) { selHl.position.set(b.bx, 0.045, b.bz); selHl.scale.set(1, 1, 1); }
     h += '<h2>' + d.name + '</h2>';
     if (d.plant) h += '<p class="note">' + (b.cut ? 'Zum Roden markiert. Ein Gärtner entfernt die Pflanze, sobald er Zeit hat.' : 'Verschönert die Umgebung. Wer hier bauen will, lässt die Pflanze vom Gärtner roden.') + '</p><div class="row"><button class="btn red" data-act="demolish">' + (b.cut ? 'Markierung aufheben · +' + eur(b.fee) : 'Roden lassen · ' + eur(d.cut)) + '</button></div>';
     else if (d.cat === 'deco') h += '<p class="note">' + (d.info || 'Verschönert die Umgebung. Gäste, die vorbeigehen, bekommen bessere Laune.') + '</p><div class="row"><button class="btn red" data-act="demolish">Abriss · +' + eur(refundOf(b)) + '</button></div>';

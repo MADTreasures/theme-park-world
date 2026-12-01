@@ -20,6 +20,8 @@ function serve(b, g) {
   else if (d.sells === 'parasol') { g.sun = pick(SUN_COLS); g.happy += 7 * val; }
   else if (d.sells === 'torch') { g.torch = pick(TORCH_COLS); g.happy += 8 * val; }
   else if (d.sells === 'costume') { wearCostume(g); g.happy += 11 * val; }
+  else if (d.sells === 'shades') { g.shades = 1; g.happy += 7 * val; colorsDirty = true; }   // put on at once
+  else if (d.sells === 'gift') { g.gifts = (g.gifts || 0) + 1; g.happy += 8 * val; }   // souvenirs, surf and swim things to take home
   else { g.wc = 0; g.happy += 2; }
   if (d.sells !== 'wc') personVoice(g, 'nom');
   if (g.vip && g.log && d.sells !== 'wc') g.log.buys.push(d.name);

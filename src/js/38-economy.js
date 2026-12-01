@@ -99,7 +99,7 @@ function priceLock(next, free, freeTxt) {
 function secondTick() {
   let up = 0; for (const b of builds) if (!b.site) up += b.def.upkeep + (b.photo ? PHOTO.upkeep : 0);
   spend(up / DAY, 'upkeep');
-  socialTick(); thiefTick(); weatherTick(); adTick();
+  socialTick(); thiefTick(); weatherTick(); adTick(); beachTick(1);
   if (S.loan > 0) spend(S.loan * 0.012 / DAY, 'loan');
   let sum = 0;
   for (const g of guests) sum += g.happy;
