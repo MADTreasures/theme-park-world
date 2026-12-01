@@ -72,7 +72,7 @@ function follow(o, m) { o.matrix.copy(m); o.matrixWorldNeedsUpdate = true; }
 let nBall = 0, nBlob = 0, figT = 0, figFaces = true, figFar = false, figReach = 1, figR2 = 0, figNear = 0;
 // Mouths: 0 smile, 1 open, 2 frown, 3 a round "o", 4 straight.
 // seat poses in which a person stands on the seat's spot instead of sitting on it
-const STANDING = { jump: 1, throw: 1, stand: 1, skate: 1, swim: 1 };
+const STANDING = { jump: 1, throw: 1, stand: 1, skate: 1, swim: 1, walk: 1 };
 function drawFigure(f, seat, ride, rdt) {
   if (LO.nFig + HI.nFig >= FIGMAX) return;
   const sc = f.sc, time = S.time, rt = figT, ph = f.ph, ty = f.type, tk = f.think > 0 && !ty && !f.thief ? f.tk : '';
@@ -85,8 +85,8 @@ function drawFigure(f, seat, ride, rdt) {
     else if (sp === 'skate') _rm.multiply(_lm.makeRotationX(0.2));   // leaning into the stride
     if (f.shake > 0) _rm.multiply(_lm.makeTranslation(Math.sin(rt * 60) * 0.02, 0, 0));   // a knock on a dozing guard
     _rm.scale(_gs.set(sc, sc, sc));
-    pose = sp === 'jump' ? 3 : sp === 'throw' ? 7 : sp === 'straddle' ? 4 : sp === 'stand' ? 0 : sp === 'skate' ? 8 : sp === 'swim' ? 9 : 2;
-    p = time * (pose === 8 ? 6.5 : 4.2) + ph;
+    pose = sp === 'jump' ? 3 : sp === 'throw' ? 7 : sp === 'straddle' ? 4 : sp === 'stand' ? 0 : sp === 'skate' ? 8 : sp === 'swim' ? 9 : sp === 'walk' ? 1 : 2;   // walk: through a maze, over a rope bridge
+    p = time * (pose === 8 ? 6.5 : pose === 1 ? 8.5 : 4.2) + ph;
   } else {
     let d = f.rot - f.rr; d = Math.atan2(Math.sin(d), Math.cos(d)); f.rr += d * Math.min(1, rdt * 14);
     if (!_fr.intersectsSphere(_sph.set(_gp.set(f.x, (f.fy || 0) + 0.4, f.z), 0.95))) return;
