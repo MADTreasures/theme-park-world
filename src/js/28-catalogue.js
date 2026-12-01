@@ -39,6 +39,8 @@ def('fountain', { cat: 'deco', name: 'Springbrunnen', w: 2, h: 2, cost: 260, bea
 def('breakroom', { cat: 'fac', name: 'Pausenraum', w: 2, h: 1, cost: 320, upkeep: 16, rest: 3, model: mBreak, info: 'Müdes Personal ruht sich hier aus. Platz für drei gleichzeitig.' });
 def('house', { cat: 'fac', name: 'Personalhaus', w: 2, h: 2, cost: 600, upkeep: 20, housing: 4, noPath: true, model: mHouse, info: 'Wohnraum für vier Mitarbeitende. Wer ein Zuhause hat, bleibt gern.' });
 def('yard', { cat: 'fac', name: 'Bauhof', w: 2, h: 2, cost: 450, upkeep: 18, builders: 3, model: mYard, info: 'Platz für drei weitere Bauarbeiter. Hier lagern sie ihr Werkzeug und warten auf den nächsten Auftrag.' });
+def('house2', { cat: 'fac', name: 'Grosses Personalhaus', w: 3, h: 2, cost: 1400, upkeep: 40, housing: 10, noPath: true, need: 5, model: mHouse2, info: 'Wohnraum für zehn Mitarbeitende: zwei Stockwerke mit Balkonen und Garten.' });
+def('breakroom2', { cat: 'fac', name: 'Grosser Pausenraum', w: 3, h: 2, cost: 900, upkeep: 34, rest: 10, need: 4, model: mBreak2, info: 'Pavillon mit Kaffeebar und Terrasse. Platz für zehn, die sich gleichzeitig ausruhen.' });
 def('post', { cat: 'fac', name: 'Wachposten', w: 1, h: 1, cost: 250, upkeep: 12, guards: 2, need: 4, model: mPost, info: 'Platz für zwei Wachleute. Ohne Posten kannst du keine einstellen; hier sitzen sie auf ihren Stühlen und schlafen.' });
 const STAFF = {
   jan: { name: 'Reinigungskraft', wage: 60, hire: 50, info: 'Sammelt Abfall von den Wegen.' },

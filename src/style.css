@@ -526,3 +526,11 @@ html.tt #app{background:none}
 #studio .row{display:flex;flex-wrap:wrap;gap:6px}
 #studio .btn{padding:7px 12px;font-size:14px}
 #studio small{opacity:.75}
+
+/* how many of a kind stand in the park, on every card */
+.card .inpark{position:absolute;left:6px;top:6px;z-index:1;border-radius:9px;background:var(--ink);color:var(--bulb);font:900 10px/1 var(--font-ui);padding:3px 6px;white-space:nowrap;pointer-events:none}
+.card .inpark.none{background:rgba(23,26,66,.55);color:var(--paper)}
+.card .inpark:empty{display:none}
+/* the team by job */
+.tgrp h3{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tgrp .gcount{font:900 12px/1 var(--font-ui);color:var(--paper);background:var(--ink-3);border-radius:9px;padding:3px 8px;letter-spacing:0}

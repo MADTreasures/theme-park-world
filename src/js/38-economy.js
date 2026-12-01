@@ -82,6 +82,11 @@ function rufInfo() {
 // and not falling. Lowering a price is always possible.
 const START_TICKET = 5;
 const freeTicket = () => Math.max(START_TICKET, Math.floor(0.8 * willing()));
+// The highest entrance the park may ask: 90 to begin with, more with every piece of land and every attraction guests
+// can use, up to 300 on a big island full of rides. Whether guests find it fair is another matter (willing).
+const ticketCap = () => Math.max(90, Math.min(300, Math.round((40 + (plotsOwned() - START_PLOTS.length) * 3.5 + usableRides() * 1.7) / 5) * 5));
+// steps of the entrance: whole coins at first, larger steps for high prices
+const ticketStep = (t, up) => { const v = up ? t : t - 1; return v >= 100 ? 5 : v >= 40 ? 2 : 1; };
 const freePrice = (b) => Math.max(b.def.price || 0, Math.floor((fairB(b) || 0) * 2) / 2, 0.5);
 // why the price cannot go up to «next» right now ('' when it can); «free» is the price that is always allowed
 function priceLock(next, free, freeTxt) {
@@ -92,7 +97,7 @@ function priceLock(next, free, freeTxt) {
   return '';
 }
 function secondTick() {
-  let up = 0; for (const b of builds) if (!b.site) up += b.def.upkeep;
+  let up = 0; for (const b of builds) if (!b.site) up += b.def.upkeep + (b.photo ? PHOTO.upkeep : 0);
   spend(up / DAY, 'upkeep');
   socialTick(); thiefTick(); weatherTick(); adTick();
   if (S.loan > 0) spend(S.loan * 0.012 / DAY, 'loan');

@@ -5,7 +5,7 @@ function serialize() {
   const paths = [], lit = [];
   for (let i = 0; i < N * N; i++) { if (tType[i] === 1) paths.push(i); if (litter[i]) lit.push(i, litter[i]); }
   return { v: 1, build: BUILD, n: N, S: Object.assign({}, S), fin, paths, lit, guests: guests.length,
-    objs: builds.concat(decos).map((o) => (o.def.cat === 'deco' ? [o.k, o.x, o.y, o.rot, o.nat ? 1 : 0, o.cut ? (o.then === 'path' ? 2 : 1) : 0] : [o.k, o.x, o.y, o.rot, o.price, o.count, Math.round(o.income), o.open ? 1 : 0, o.broken ? 1 : 0, o.wear, o.nodes || 0, o.site ? [Math.round(o.site.done * 10) / 10, o.site.total, o.site.want] : 0])),
+    objs: builds.concat(decos).map((o) => (o.def.cat === 'deco' ? [o.k, o.x, o.y, o.rot, o.nat ? 1 : 0, o.cut ? (o.then === 'path' ? 2 : 1) : 0] : [o.k, o.x, o.y, o.rot, o.price, o.count, Math.round(o.income), o.open ? 1 : 0, o.broken ? 1 : 0, o.wear, o.nodes || 0, o.site ? [Math.round(o.site.done * 10) / 10, o.site.total, o.site.want] : 0, o.photo ? [o.photo.n, Math.round(o.photo.inc)] : 0])),
     staffList: staff.filter((s) => s.state !== 'quit').map((s) => [s.type, s.name, Math.round(s.mood), Math.round(s.energy), Math.round((s.xp || 0) * 10) / 10]) };
 }
 function save() {
@@ -49,7 +49,7 @@ function load(data) {
     const d = DEFS[o[0]], x = o[1] + dx, y = o[2] + dy; if (!d || !canPlace(d, x, y, o[3], true) || (d.k === 'custom' && !Array.isArray(o[10]))) continue;
     const nodes = old && Array.isArray(o[10]) ? o[10].map((q) => [q[0] + dx, q[1] + dy, q[2]]) : o[10];
     const ob = placeObj(o[0], x, y, o[3], { nat: d.cat === 'deco' && !!o[4], nodes });
-    if (d.cat !== 'deco') { ob.price = +o[4] || 0; ob.count = o[5] || 0; ob.income = o[6] || 0; ob.open = !!o[7]; ob.broken = !!o[8]; ob.wear = o[9] || 0; if (Array.isArray(o[11])) startSite(ob, o[11]); }
+    if (d.cat !== 'deco') { ob.price = +o[4] || 0; ob.count = o[5] || 0; ob.income = o[6] || 0; ob.open = !!o[7]; ob.broken = !!o[8]; ob.wear = o[9] || 0; if (Array.isArray(o[11])) startSite(ob, o[11]); if (Array.isArray(o[12])) { photoInstall(ob, true); ob.photo.n = +o[12][0] || 0; ob.photo.inc = +o[12][1] || 0; } }
     else if (o[5] && d.plant) { ob.cut = true; ob.fee = d.cut; ob.then = o[5] === 2 ? 'path' : null; ob.cutter = null; cuts.push(ob); }
   }
   for (let i = 0; i + 1 < data.lit.length; i += 2) { const t = at(data.lit[i]); if (tType[t] === 1) { litter[t] = data.lit[i + 1]; litterTotal += data.lit[i + 1]; } }

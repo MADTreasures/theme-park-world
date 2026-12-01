@@ -17,7 +17,7 @@ function willing() {
   let w = 3, n = 0; const seen = new Set();
   for (const b of builds) if (b.def.cat === 'ride' && !b.site && b.open && !b.broken && connected(b)) { n++; w += 0.25; if (!seen.has(b.k)) { seen.add(b.k); w += b.def.exc * 0.11; } }
   const extra = plotsOwned() - START_PLOTS.length, rq = clamp((S.rating - 50) / 35, 0, 1);
-  const ceil = (60 + extra * 0.8 + Math.max(0, n - 10) * 1.2) * (0.85 + 0.4 * rq);
+  const ceil = (60 + extra * 1.6 + Math.max(0, n - 10) * 1.5) * (0.85 + 0.4 * rq);
   _wil = { t: S.time, n, nb: builds.length, v: Math.min(ceil, w + extra * 0.4) };
   return _wil.v;
 }
@@ -45,8 +45,8 @@ function spawnGuest(inside) {
   const W = willing();
   const g = { id: uid++, name: pick(NAMES), x: 0, z: 0, rot: Math.PI, tile: ENT, prev: -1, wx: 0, wz: 0, ox: rnd(-0.3, 0.3), oz: rnd(-0.3, 0.3), sp: rnd(1.0, 1.45), sc: rnd(0.84, 1.1), ph: rnd(TAU),
     state: 'arrive', wait: 0, target: null, steps: 0, hunger: rnd(0, 35), thirst: rnd(0, 35), wc: rnd(0, 30), nausea: 0,
-    happy: clamp(64 - 14 * (S.ticket / W - 0.6) + rnd(-8, 8), 20, 95), cash: rnd(24, 62) * (0.8 + S.rating / 180) * (1 + Math.min(1, usableRides() / 30)), gen: rnd(0.97, 1.6), brave: Math.random(),
-    hr: rnd(0.16, 0.3), tr: rnd(0.2, 0.36), wr: rnd(0.08, 0.16), t: 0, stay: rnd(200, 380), patience: rnd(45, 90), qt: 0, qi: 0, acc: ENT, qdx: 0, qdz: 0,
+    happy: clamp(64 - 14 * (S.ticket / W - 0.6) + rnd(-8, 8), 20, 95), cash: rnd(30, 74) * (0.8 + S.rating / 180) * (1 + Math.min(1.6, usableRides() / 24)), gen: rnd(0.97, 1.6), brave: Math.random(),
+    hr: rnd(0.16, 0.3), tr: rnd(0.2, 0.36), wr: rnd(0.08, 0.16), t: 0, stay: rnd(260, 460) * (1 + Math.min(0.5, usableRides() / 50)), patience: rnd(45, 90), qt: 0, qi: 0, acc: ENT, qdx: 0, qdz: 0,
     seat: null, rides: {}, nRides: 0, trash: 0, balloon: 0, think: 0, tk: '', gripeT: -99, moving: false, gone: false,
     shirt: pick(SHIRT), skin: pick(SKIN), pants: pick(PANTS) };
   if (inside) {
@@ -123,7 +123,7 @@ function decide(g) {
   if (!tg && WX.sunny && !g.sun && g.cash > 8 && Math.random() < 0.035) tg = nearestShop(g, here, 'parasol');   // in the sun, now and then someone wants shade
   if (!tg && night > 0.45 && !g.torch && g.cash > 6 && Math.random() < (g.kid ? 0.16 : 0.08)) tg = nearestShop(g, here, 'torch');   // in the dark: a glowing torch
   if (!tg && Math.random() < 0.82) tg = pickRide(g, here);
-  if (!tg && Math.random() < 0.35) { const w = ['treat', 'game']; if (!g.balloon) w.push('balloon'); if (!g.hat && !g.costume) w.push('hat'); if (!g.costume) w.push('costume'); if (WX.sunny && !g.sun) w.push('parasol', 'parasol'); tg = nearestShop(g, here, pick(w)); }
+  if (!tg && Math.random() < (g.cash > 60 ? 0.45 : 0.35)) { const w = ['treat', 'game']; if (!g.balloon) w.push('balloon'); if (!g.hat && !g.costume) w.push('hat'); if (!g.costume) w.push('costume'); if (WX.sunny && !g.sun) w.push('parasol', 'parasol'); tg = nearestShop(g, here, pick(w)); }
   if (tg) { g.target = tg; g.state = 'walk'; } else { g.target = null; g.state = 'wander'; g.steps = rint(3, 9); }
   advance(g);
 }

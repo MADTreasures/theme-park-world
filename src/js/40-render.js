@@ -1,5 +1,5 @@
 /* ================= instanced rendering ================= */
-const FIGMAX = MAXG + 280;   // room for every guest, and for all staff (up to 36 of each of seven kinds) and thieves on top
+const FIGMAX = MAXG + 620;   // room for every guest, and for all staff (up to 72 of each of eight kinds) and thieves on top
 function inst(geo, mat, n, cast, receive) {
   const m = new T.InstancedMesh(geo, mat, n);
   m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.frustumCulled = false; m.castShadow = !!cast; m.receiveShadow = receive === undefined ? !cast : receive;

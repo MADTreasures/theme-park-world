@@ -7,7 +7,7 @@ if (!window.THREE) { noStart(); return; }
 const T = window.THREE;
 
 /* ================= helpers ================= */
-const N = 60, HALF = N / 2, STEP = 1 / 30, DAY = 240, MAXG = 800;   // the most guests the game can hold at all; how many a park may have depends on its land (landCap)
+const N = 60, HALF = N / 2, STEP = 1 / 30, DAY = 240, MAXG = 1400;   // the most guests the game can hold at all; how many a park may have depends on its land (landCap)
 const rnd = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
 const rint = (a, b) => Math.floor(rnd(a, b + 1));
 const pick = (a) => a[(Math.random() * a.length) | 0];

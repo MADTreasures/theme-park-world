@@ -72,6 +72,7 @@ function endRide(b) {
     if (g.nausea > 75) { gain -= 6; think(g, 'sick'); if (Math.random() < 0.35) dropLitter(g.acc); g.nausea = 40; }
     else if (Math.random() < 0.5) think(g, gain > 8 ? 'great' : 'happy');
     g.happy = clamp(g.happy + gain, 0, 100); g.rides[b.k] = times + 1; g.nRides++;
+    if (b.photo) photoSell(b, g, gain);   // a photo from the ride, for those who want one
     if (g.vip && g.log) g.log.rides.push([d.name, gain]);
     releaseGuest(g);
   }
@@ -90,6 +91,7 @@ function stepBuild(b, dt) {
     if (b.model.update) b.model.update(dt, b);
     return;
   }
+  if (b.photoFx) photoTick(b, dt);
   const want = b.state === 'run' && (b.model.done || b.runT < d.dur - 1.6) ? 1 : 0;
   b.spin += clamp(want - b.spin, -dt * 0.7, dt * 0.7);
   if (b.state === 'run') {

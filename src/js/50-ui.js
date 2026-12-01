@@ -117,7 +117,7 @@ function renderTray() {
   if (!ui.tab || ui.tab === 'doze' || ui.tab === 'land') { tray.hidden = true; tray.innerHTML = ''; $('#chips').hidden = true; $('#chips').innerHTML = ''; return; }
   let h = '';
   const card = (k) => { const d = DEFS[k], ok = unlocked(d);
-    return '<button class="card' + (ok ? '' : ' locked') + '" data-act="card" data-k="' + k + '" aria-pressed="false" title="' + (d.info || d.name) + '">' + thumbImg(k) + '<span class="nm">' + nm(d.name) + '</span><span class="pr">' + (ok ? (d.from ? 'ab ' : '') + eur(d.cost) : 'nach Ziel ' + d.need) + '</span></button>'; };
+    return '<button class="card' + (ok ? '' : ' locked') + '" data-act="card" data-k="' + k + '" aria-pressed="false" title="' + (d.info || d.name) + '">' + (k === 'path' ? '' : '<span class="inpark" data-park="' + k + '"></span>') + thumbImg(k) + '<span class="nm">' + nm(d.name) + '</span><span class="pr">' + (ok ? (d.from ? 'ab ' : '') + eur(d.cost) : 'nach Ziel ' + d.need) + '</span></button>'; };
   if (ui.tab === 'staff') {
     h += '<button class="card team" data-act="team" title="Stimmung, Pausen und Löhne"><span class="big" id="team-mood"></span><span class="nm">Team-Übersicht</span><span class="pr">Stimmung</span></button>';
     for (const k of ORDER.fac) h += card(k);
@@ -135,7 +135,15 @@ function renderTray() {
   else { chips.hidden = true; chips.innerHTML = ''; }
   tray.innerHTML = h; tray.hidden = false; tray.scrollLeft = 0; refreshTray();
 }
+// how many of each kind stand in the park: rides, booths, staff buildings, decorations (plants only when set by hand)
+function parkCounts() {
+  const c = {}; for (const b of builds) c[b.k] = (c[b.k] || 0) + 1; for (const o of decos) if (!o.nat) c[o.k] = (c[o.k] || 0) + 1;
+  if (typeof beachObjs !== 'undefined') for (const o of beachObjs) c[o.k] = (c[o.k] || 0) + 1;
+  return c;
+}
 function refreshTray() {
+  const pc = parkCounts();
+  document.querySelectorAll('#tray [data-park]').forEach((e) => { const n = pc[e.dataset.park] || 0, v = n + ' im Park'; if (e.textContent !== v) e.textContent = v; e.classList.toggle('none', !n); });
   document.querySelectorAll('#tray .card[data-k]').forEach((c) => {
     const d = DEFS[c.dataset.k];
     c.classList.toggle('poor', unlocked(d) && S.money < d.cost);
@@ -417,6 +425,8 @@ function renderPanel() {
         '<div class="kv"><span>In der Schlange</span><b id="p-q"></b><span>' + (ride ? 'Fahrgäste bisher' : 'Kunden bisher') + '</span><b id="p-n"></b><span>' + (ride ? 'Einnahmen' : 'Gewinn') + '</span><b id="p-inc"></b><span>Unterhalt pro Tag</span><b>' + eur(d.upkeep) + '</b>' +
         (ride ? '<span>Plätze · Nervenkitzel</span><b id="p-exc"></b><span>Nächste Stufe</span><b id="p-next"></b>' : '') + '</div>' +
         (extra ? '<div class="row">' + extra + '</div>' : ride && !d.calm ? '<p class="note">Ab Stufe 2 kannst du selbst hinein.</p>' : '') +
+        (!photoOk(d) ? '' : b.photo ? '<h3>Fotoanlage</h3><div class="kv"><span>Fotos verkauft</span><b id="p-pn"></b><span>Einnahmen aus Fotos</span><b id="p-pinc"></b><span>Preis pro Foto</span><b id="p-pp"></b></div>' :
+          '<h3>Fotoanlage</h3><p class="note">Ein Blitzkasten fotografiert die Fahrgäste während der Fahrt. Wem die Fahrt gefallen hat, der kauft danach sein Foto. Unterhalt ' + eur(PHOTO.upkeep) + ' pro Tag.</p><div class="row"><button class="btn" data-act="photoBuy"' + (S.money < PHOTO.cost ? ' disabled' : '') + '>Fotoanlage einbauen · ' + eur(PHOTO.cost) + '</button></div>') +
         '<div class="row"><button class="btn line" data-act="toggle" id="p-toggle"></button><button class="btn mint" data-act="repair" id="p-repair" hidden>Reparieren · ' + eur(Math.round(d.cost * 0.06)) + '</button><button class="btn red" data-act="demolish">Abriss · +' + eur(refundOf(b)) + '</button></div>';
     }
   } else if (sel.staff) {
@@ -453,6 +463,7 @@ function refreshPanel() {
     else if (d.cat !== 'ride') txt = 'Geöffnet'; else if (b.state === 'run') txt = 'Fährt'; else if (b.queue.length) txt = 'Einstieg'; else { txt = 'Wartet auf Gäste'; cls = ''; }
     st.textContent = txt; st.className = 'pill ' + cls;
     setTxt('p-price', eur2(b.price)); setTxt('p-op', opinion(b.price / fairB(b))); lockShow('p', priceLock(b.price + 0.5, freePrice(b), eur2(freePrice(b)))); setTxt('p-q', b.queue.length); setTxt('p-n', b.count); setTxt('p-inc', eur(b.income));
+    if (b.photo) { setTxt('p-pn', b.photo.n); setTxt('p-pinc', eur(b.photo.inc)); setTxt('p-pp', eur(photoPrice(b))); }
     if (d.cat === 'ride') { const lv = lvlOf(b); setTxt('p-lvl', 'Stufe ' + lv); setTxt('p-exc', d.cap + ' · ' + Math.round(excOf(b))); setTxt('p-next', lv > LVL.length ? 'höchste Stufe' : 'noch ' + (LVL[lv - 1] - b.count) + ' Fahrgäste'); }
     setTxt('p-toggle', b.open ? (d.cat === 'ride' ? 'Anhalten' : 'Zumachen') : 'Wieder öffnen');
     const rp = $('#p-repair'); if (rp) rp.hidden = !b.broken;
@@ -485,24 +496,30 @@ function fillLevel(s, pre) {
   setTxt(pre + '-now', (v.sec ? 'Die Wachleute lernen gemeinsam: jeder Fang zählt für alle. Jetzt: ' : 'Jetzt: ') + v.now + (v.sec ? '' : '.'));
   setTxt(pre + '-next', v.top ? 'Mehr geht nicht: ' + s.name + ' ist ein Profi.' : 'Auf Stufe ' + (v.l + 1) + ': ' + v.next + (v.sec ? '' : '.'));
 }
+// The team in groups by job, each with how many work in it; every person with level and progress to the next one.
+const TEAM_GROUPS = [['Reinigungskräfte', ['jan']], ['Mechaniker', ['mech']], ['Gärtner', ['gard']], ['Clowns', ['clown']], ['Weitere Unterhaltung', ['jug', 'ent']], ['Sicherheit', ['sec']], ['Bauarbeiter', ['build']]];
 function showTeam() {
   const list = staff.filter((s) => s.state !== 'quit');
-  const rows = list.map((s) => { const v = levelInfo(s); return '<li><div class="sl-h"><b>' + esc(s.name) + '</b><small>' + STAFF[s.type].name + (s.state === 'rest' ? ' · in der Pause' : s.housed ? '' : ' · ohne Wohnplatz') + '</small></div>' +
+  const person = (s) => { const v = levelInfo(s); return '<li><div class="sl-h"><b>' + esc(s.name) + '</b><small>' + STAFF[s.type].name + (s.state === 'rest' ? ' · in der Pause' : s.housed ? '' : ' · ohne Wohnplatz') + '</small></div>' +
     '<div class="sl-l"><span class="pill">Stufe ' + v.l + '</span><div class="meter xp"><i style="width:' + Math.round(v.p) + '%"></i></div><small>' + (v.top ? 'höchste Stufe' : 'noch ' + v.need + ' P.') + '</small></div>' +
-    '<div class="sl-m"><span>Stimmung</span><div class="meter"><i style="width:' + Math.round(s.mood) + '%"></i></div><span>Energie</span><div class="meter need"><i style="width:' + Math.round(s.energy) + '%"></i></div></div></li>'; }).join('');
+    '<div class="sl-m"><span>Stimmung</span><div class="meter"><i style="width:' + Math.round(s.mood) + '%"></i></div><span>Energie</span><div class="meter need"><i style="width:' + Math.round(s.energy) + '%"></i></div></div></li>'; };
+  const groups = TEAM_GROUPS.map(([title, types]) => {
+    const m = list.filter((s) => types.indexOf(s.type) >= 0).sort((a, b) => (b.xp || 0) - (a.xp || 0));
+    return '<section class="tsec tgrp"><h3>' + title + '<span class="gcount">' + (m.length === 1 ? '1 eingestellt' : m.length + ' eingestellt') + '</span></h3>' + (m.length ? '<ul class="staffl">' + m.map(person).join('') + '</ul>' : '<p class="note">Noch niemand eingestellt.</p>') + '</section>';
+  }).join('');
   const vac = Object.keys(S.vac || {}).filter((k) => S.vac[k] > 0 && STAFF[k]), left = (S.left || []).slice().reverse();
   const vacH = vac.length ? '<section class="tsec"><h3>Offene Stellen</h3><div class="vacs">' + vac.map((k) => '<div class="vacr"><span><b>' + S.vac[k] + ' × ' + STAFF[k].name + '</b><small>jetzt ' + staffN(k) + ' im Dienst</small></span><button class="btn" data-act="vacHire" data-k="' + k + '">Einstellen · ' + eur(hireCost(k)) + '</button><button class="btn line" data-act="vacDrop" data-k="' + k + '">Nicht ersetzen</button></div>').join('') + '</div></section>' : '';
   const leftH = left.length ? '<section class="tsec"><h3>Zuletzt gekündigt</h3><ul class="leftl">' + left.slice(0, 6).map((e) => '<li><b>' + esc(e[1]) + '</b> · ' + (STAFF[e[0]] ? STAFF[e[0]].name : e[0]) + ' · Tag ' + e[2] + '<small>' + e[3] + '</small></li>').join('') + '</ul></section>' : '';
   const row = (l, v) => '<div class="trow"><span>' + l + '</span><b>' + v + '</b></div>';
   modal('<h2>Dein Team</h2><p class="note">Zufriedenes Personal bleibt und arbeitet schneller. Es braucht einen Wohnplatz, regelmässige Pausen und fairen Lohn. Wer unzufrieden kündigt, schadet deinem Ruf als Arbeitgeber, und neue Leute werden teurer. Mit jeder erledigten Aufgabe sammeln alle Erfahrung und steigen auf.</p>' + vacH +
     '<section class="tsec"><h3>Arbeitgeber</h3>' + row('Ruf als Arbeitgeber', '<span id="t-rep"></span>') + row('Personalgrenze', 'höchstens ' + staffMax() + ' pro Beruf') +
-    '<p class="note">' + (plotsOwned() < PN * PN ? 'Mit jedem Stück Land darfst du mehr Leute pro Beruf einstellen, bis 36 auf der ganzen Insel.' : 'Die ganze Insel gehört dir: 36 pro Beruf.') + ' Der Ruf als Arbeitgeber ist ein eigener Wert und hat mit dem Parkruf bei den Gästen nichts zu tun.</p></section>' +
+    '<p class="note">' + (plotsOwned() < PN * PN ? 'Mit jedem Stück Land darfst du mehr Leute pro Beruf einstellen, bis 72 auf der ganzen Insel.' : 'Die ganze Insel gehört dir: 72 pro Beruf.') + ' Der Ruf als Arbeitgeber ist ein eigener Wert und hat mit dem Parkruf bei den Gästen nichts zu tun.</p></section>' +
     '<section class="tsec"><h3>Wohnen und Pausen</h3>' + row('Wohnplätze', Math.min(list.length, housing()) + ' von ' + housing() + ' belegt') + row('Plätze in Pausenräumen', builds.reduce((n, b) => n + (b.def.rest || 0), 0)) +
     '<p class="note">2 Wohnplätze bietet das Torhaus, weitere die Personalhäuser.</p></section>' +
     '<section class="tsec"><h3>Löhne</h3>' + row('Löhne pro Tag', '<span id="t-sum"></span>') +
     '<div class="stepper"><span class="lbl">Lohnniveau für alle</span><button class="sq" data-act="wage" data-d="-1" aria-label="Löhne senken">' + IC.minus + '</button><output id="t-wage"></output><button class="sq" data-act="wage" data-d="1" aria-label="Löhne erhöhen">' + IC.plus + '</button></div></section>' +
     '<section class="tsec"><h3>Wachleute</h3><div class="lvlbox"><div class="lvlhd"><b id="t-sec"></b></div><small class="lvlsub" id="t-secname"></small><div class="meter xp"><i id="t-secbar"></i></div><small class="lvlsub" id="t-secnext"></small></div><p class="note" id="t-secinfo"></p></section>' +
-    '<section class="tsec"><h3>Mitarbeitende</h3>' + (rows ? '<ul class="staffl">' + rows + '</ul>' : '<p class="note">Noch niemand eingestellt.</p>') + '</section>' + leftH, 'wide');
+    groups + leftH, 'wide');
   fillTeam();
 }
 function fillTeam() {
@@ -558,10 +575,10 @@ function refreshAlert() {
 }
 const signed = (n) => (n < -0.5 ? '−' : n > 0.5 ? '+' : '') + eur(Math.abs(n));
 function showFinance() {
-  const net = (f) => f.tick + f.ride + f.shop + f.bonus - f.goods - f.upkeep - f.wage - f.build - f.loan - f.ads;
+  const net = (f) => f.tick + f.ride + f.shop + (f.photo || 0) + f.bonus - f.goods - f.upkeep - f.wage - f.build - f.loan - f.ads;
   const row = (lbl, k, s) => '<tr><td>' + lbl + '</td><td' + (s < 0 && fin.today[k] > 0.5 ? ' class="neg"' : '') + '>' + signed(fin.today[k] * s) + '</td><td' + (s < 0 && fin.yest[k] > 0.5 ? ' class="neg"' : '') + '>' + signed(fin.yest[k] * s) + '</td></tr>';
   modal('<h2>Finanzen</h2><table class="fin"><thead><tr><th>Posten</th><th>Heute</th><th>Gestern</th></tr></thead><tbody>' +
-    row('Eintritt', 'tick', 1) + row('Attraktionen', 'ride', 1) + row('Buden', 'shop', 1) + row('Prämien und Rückbau', 'bonus', 1) +
+    row('Eintritt', 'tick', 1) + row('Attraktionen', 'ride', 1) + row('Buden', 'shop', 1) + row('Fotos von Fahrten', 'photo', 1) + row('Prämien und Rückbau', 'bonus', 1) +
     row('Wareneinkauf', 'goods', -1) + row('Unterhalt', 'upkeep', -1) + row('Löhne', 'wage', -1) + row('Bau', 'build', -1) + row('Werbung', 'ads', -1) + row('Kreditzinsen', 'loan', -1) +
     '<tr class="sum"><td>Ergebnis</td><td>' + signed(net(fin.today)) + '</td><td>' + signed(net(fin.yest)) + '</td></tr></tbody></table>' +
     '<div class="kv"><span>Kontostand</span><b>' + eur(S.money) + '</b><span>Schulden</span><b>' + eur(S.loan) + '</b><span>Laufende Kosten pro Tag</span><b>' + eur(builds.reduce((n, b) => n + b.def.upkeep, 0) + staff.reduce((n, s) => n + STAFF[s.type].wage, 0)) + '</b></div>');
@@ -594,7 +611,7 @@ function showGoals() {
 }
 function showMenu() {
   modal('<h2>Parkbüro' + (S.park ? ' · ' + esc(S.park) : '') + '</h2><div class="kv"><span>Parkruf</span><b id="m-rate"></b><span>Gäste im Park</span><b id="m-now"></b><span>Gäste insgesamt</span><b id="m-all"></b><span>Wetter</span><b id="m-wx"></b></div><div class="row"><button class="btn" data-act="ads">Besucher und Werbung</button><button class="btn line" data-act="goals">Ziele</button><button class="btn line" data-act="log">Letzte Meldungen</button></div>' +
-    '<h3>Eintritt</h3><div class="stepper"><span class="lbl">Ticketpreis</span><button class="sq" data-act="ticket" data-d="-1" aria-label="Eintritt senken">' + IC.minus + '</button><output id="m-ticket"></output><button class="sq" id="m-up" data-act="ticket" data-d="1" aria-label="Eintritt erhöhen">' + IC.plus + '</button></div><p class="note">Gäste finden den Eintritt <b id="m-op"></b>. Parkruf: <b id="m-ruf"></b></p><p class="note lock" id="m-lock" hidden></p><p class="note">Jede Attraktion, die Gäste nutzen können, und mehr Land erlauben einen höheren Eintritt. Ist der Parkruf gut, zählt jede weitere Attraktion noch mehr. Bis zum üblichen Preis kannst du jederzeit erhöhen, auch wenn der Eintritt auf null steht. Darüber hinaus geht es nur, solange der Parkruf gut ist und nicht sinkt. Senken geht immer.</p>' +
+    '<h3>Eintritt</h3><div class="stepper"><span class="lbl">Ticketpreis</span><button class="sq" data-act="ticket" data-d="-1" aria-label="Eintritt senken">' + IC.minus + '</button><output id="m-ticket"></output><button class="sq" id="m-up" data-act="ticket" data-d="1" aria-label="Eintritt erhöhen">' + IC.plus + '</button></div><p class="note">Gäste finden den Eintritt <b id="m-op"></b>. Parkruf: <b id="m-ruf"></b></p><p class="note lock" id="m-lock" hidden></p><div class="kv"><span>Höchster Eintritt bei diesem Ausbau</span><b id="m-cap"></b><span>Fair finden die Gäste etwa</span><b id="m-fair"></b><span>Ohne guten Parkruf möglich bis</span><b id="m-free"></b></div><p class="note">Mehr Land und jede Attraktion, die Gäste nutzen können, heben den höchsten Eintritt und das, was Gäste fair finden. Bis zum üblichen Preis kannst du jederzeit erhöhen. Darüber hinaus geht es nur, solange der Parkruf gut ist und nicht sinkt. Senken geht immer.</p>' +
     '<h3>Kredit</h3><div class="stepper"><span class="lbl">Schulden · 1,2 % Zinsen pro Tag</span><button class="sq" data-act="loan" data-d="-1" aria-label="Kredit tilgen">' + IC.minus + '</button><output id="m-loan"></output><button class="sq" data-act="loan" data-d="1" aria-label="Kredit aufnehmen">' + IC.plus + '</button></div>' +
     '<h3>Einstellungen</h3><div class="row"><button class="btn line" data-act="mute" id="m-mute"></button><button class="btn line" data-act="music" id="m-music"></button><button class="btn line" data-act="shadows" id="m-shadow"></button><button class="btn line" data-act="outline" id="m-outline"></button><button class="btn line" data-act="currency">Währung gestalten</button><button class="btn line" data-act="help">Steuerung zeigen</button><button class="btn line" data-act="credits">Mitwirkende</button><button class="btn" data-act="toTitle">Zum Titelbildschirm</button></div><p class="note">Auf dem Titelbildschirm wechselst du zwischen deinen drei Parks oder legst einen neuen an. Dein Park wird vorher gespeichert.</p>');
   fillMenu();
@@ -613,6 +630,7 @@ function showCredits() {
 function fillMenu() {
   setTxt('m-rate', rufInfo().text + ' · ' + Math.round(S.rating) + ' von 100'); setTxt('m-now', guests.length); setTxt('m-all', S.visitors); lockShow('m', priceLock(S.ticket + 1, freeTicket(), eur(freeTicket())));
   setTxt('m-ticket', eur(S.ticket)); setTxt('m-op', opinion(S.ticket / willing() / 0.8)); setTxt('m-loan', eur(S.loan));
+  setTxt('m-cap', eur(ticketCap())); setTxt('m-fair', eur(Math.round(willing() * 0.8))); setTxt('m-free', eur(freeTicket()));
   setTxt('m-music', S.music ? 'Musik ausschalten' : 'Musik einschalten'); setTxt('m-wx', WX_NAME[WX.k] + (WX.bonus > 0 && WX.k !== 'rain' && WX.k !== 'storm' ? ' mit Regenbogen' : ''));
   setTxt('m-mute', S.muted ? 'Ton einschalten' : 'Ton ausschalten'); setTxt('m-shadow', S.shadows ? 'Schatten ausschalten' : 'Schatten einschalten'); setTxt('m-outline', S.outline === true ? 'Comic-Linien ausschalten' : 'Comic-Linien einschalten');
 }
@@ -693,7 +711,11 @@ const ACT = {
   crew: (el) => { const b = sel && sel.obj; if (b && b.site) { setCrew(b, b.site.want + +el.dataset.d); sfx('click'); refreshPanel(); } },
   buyLand: () => { const t = tool; if (!t || t.type !== 'land' || t.plot < 0) return; if (buyPlot(t.plot)) { t.plot = -1; hl.visible = false; } renderToolbar(); },
   yesDemolish: () => { const b = ui.ask; closeModal(); if (b && !b.removed) demolish(b); },
-  ticket: (el) => { const lk = +el.dataset.d > 0 ? priceLock(S.ticket + 1, freeTicket(), eur(freeTicket())) : ''; if (lk) { sfx('error'); toast(lk, 'bad'); fillMenu(); return; } S.ticket = clamp(S.ticket + +el.dataset.d, 0, 90); fillMenu(); sfx('click'); },
+  photoBuy: () => { const b = sel && sel.obj; if (!b || b.photo || !photoOk(b.def)) return; if (S.money < PHOTO.cost) { sfx('error'); toast('Dafür reicht das Geld nicht.', 'bad'); return; } spend(PHOTO.cost, 'build'); photoInstall(b); renderPanel(); uiDirty = true; },
+  ticket: (el) => {
+    const up = +el.dataset.d > 0, st = ticketStep(S.ticket, up), next = S.ticket + (up ? st : -st), cap = ticketCap();
+    if (up && S.ticket >= cap) { sfx('error'); toast('Höher geht der Eintritt beim jetzigen Ausbau nicht (' + eur(cap) + '). Mehr Land und mehr Attraktionen heben die Grenze.', 'bad'); return; }
+    const lk = up ? priceLock(next, freeTicket(), eur(freeTicket())) : ''; if (lk) { sfx('error'); toast(lk, 'bad'); fillMenu(); return; } S.ticket = clamp(next, 0, cap); fillMenu(); sfx('click'); },
   loan: (el) => {
     if (+el.dataset.d > 0) { if (S.loan >= 10000) { toast('Mehr als ' + eur(10000) + ' leiht dir die Bank nicht.', 'bad'); return; } S.loan += 1000; S.money += 1000; }
     else { const pay = Math.min(1000, S.loan); if (!pay) return; if (S.money < pay) { toast('Dafür reicht das Geld nicht.', 'bad'); return; } S.loan -= pay; S.money -= pay; }
